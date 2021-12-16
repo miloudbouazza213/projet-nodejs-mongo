@@ -3,15 +3,17 @@
 ## idee : 
 3 entités
 ### entité Bibliotheque
--nom
--adresse
+- nom
+- adresse
+- collections
 
--collections
 ### entité Collection
--nom
--livres
+- nom
+- livres
 ### entité Livre
--titre
--auteur
--date-sortie
+- titre
+- url_image ?
+- auteur
+- date_sortie
 - resume ?
+- editeur
