@@ -26,6 +26,26 @@ l1.save().then(
     console.log(l1 + "ajouté")
 )
 
+let l2 = new models.Livre({
+  titre:"mon livre 2",auteur:"aut2",editeur: "edit2",date_sortie: Date.now()
+})
+l2.save().then(
+  console.log(l1 + "ajouté")
+)
+
+
+//collection
+let coll1 = new models.Collection({nom:"ma collection",livres:[l1,l2]})
+coll1.save().then(
+  console.log(coll1 + "ajouté")
+)
+// bibli
+let bibli1 = new models.Bibliotheque({nom:"BibliOrleans",  adresse: "5 rue jspquoi", collections: [coll1]}  )
+
+bibli1.save().then(
+  console.log(bibli1 + "ajouté")
+)
+
 // ----------------connexion  base de donnee mongodb----------------------
 mongoose.connect('mongodb://' + config.mongodb.host + '/' + config.mongodb.db)
 mongoose.connection.on('error', err => {
@@ -68,8 +88,8 @@ app.use(router);
 //acceuil => 
 router.route('/')
   .get((req, res) => {
-    models.Livre.find().then(livres => {
-        res.render('base.njk', { livres: livres })
+    models.Bibliotheque.find().then(bibliotheques => {
+        res.render('base.njk', { bibliotheques: bibliotheques })
       }).catch(err => {
         console.error(err)
       })
