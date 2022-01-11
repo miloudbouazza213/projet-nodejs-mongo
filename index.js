@@ -15,6 +15,14 @@ const { Schema } = mongoose;//shcema de mongoose
  * --------------------------- MONGOOSE ------------------------------------
  */
 
+
+// ----------------connexion  base de donnee mongodb----------------------
+mongoose.connect('mongodb://' + config.mongodb.host + '/' + config.mongodb.db)
+mongoose.connection.on('error', err => {
+  console.error(err)
+})
+
+
 //recuperer les models mis dans un fichier separé
 const models = require('./models')(mongoose);
 
@@ -45,12 +53,6 @@ let bibli1 = new models.Bibliotheque({nom:"BibliOrleans",  adresse: "5 rue jspqu
 bibli1.save().then(
   console.log(bibli1 + "ajouté")
 )
-
-// ----------------connexion  base de donnee mongodb----------------------
-mongoose.connect('mongodb://' + config.mongodb.host + '/' + config.mongodb.db)
-mongoose.connection.on('error', err => {
-  console.error(err)
-})
 
 
 

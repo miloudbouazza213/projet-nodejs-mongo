@@ -1,0 +1,187 @@
+/**
+ * --------------------------- IMPORT nessaicaire ------------------------------------
+ */
+require('isomorphic-fetch');
+const path = require('path') // gestion fichiers locaux
+let bodyParser = require('body-parser');
+const config = require(path.join(__dirname, 'config.js')) // config dans fichier config.js
+const mongoose = require('mongoose');//mongoose
+const { Schema } = mongoose;//shcema de mongoose
+
+
+/**
+ * --------------------------- MONGOOSE ------------------------------------
+ */
+async function effacerbd() {
+    const conn = mongoose.createConnection('mongodb://' + config.mongodb.host + '/' + config.mongodb.db);
+    // Deletes the entire 'mydb' database
+    console.log("---------------------------------------------------------------------------------------")
+    console.log("------------------------Suppression des données de la BD-------------------------------")
+    console.log("---------------------------------------------------------------------------------------")
+    await conn.dropDatabase().then(
+        console.log("suppression terminée")
+    );
+}
+
+effacerbd();
+// ----------------connexion  base de donnee mongodb----------------------
+mongoose.connect('mongodb://' + config.mongodb.host + '/' + config.mongodb.db)
+mongoose.connection.on('error', err => {
+    console.error(err)
+})
+
+
+
+
+//recuperer les models mis dans un fichier separé
+const models = require('./models')(mongoose);
+
+
+var id_artistes = ["111881", "112024"]
+
+
+// fetch info artiste
+async function recupererInfoArtiste(id) {
+
+    let artiste;
+    await fetch("https://theaudiodb.com/api/v1/json/2/artist.php?i=" + id)
+        .then((response) => { return response.json() })
+        .then(
+            async function (data) {
+                let infoArtiste = data.artists[0]
+
+
+                artiste = new models.Artiste({
+                    nom: infoArtiste.strArtist,
+                    anneeNaissance: infoArtiste.intBornYear,
+                    label: infoArtiste.strLabel,
+                    style: infoArtiste.strStyle,
+                    bio: infoArtiste.strBiographyFR,
+                    albums: await recupererAlbumArtiste(infoArtiste.idArtist).then(
+                        data => { return data }
+                    )
+                });
+
+                //sauvegarder les donnees en bd :
+                artiste.save()
+                    .then(
+                        console.log(artiste.nom + " ajouté en bd")
+                    )
+
+            }
+        )
+
+
+
+
+
+
+
+
+}
+
+
+
+
+async function recupererTitreAlbum(id_album) {
+
+    let les_tracks = []
+    await fetch("https://theaudiodb.com/api/v1/json/2/track.php?m=" + id_album)
+
+        .then((response) => { return response.json() })
+        .then(
+            (data) => {
+                return data
+
+            }
+        )
+
+        .then(
+            (data) => {
+
+
+                data["track"].forEach(track => {
+
+                    //creer un objet mongoose
+                    let titre = new models.Titre({
+                        nom: track.strTrack,
+                        duree: track.intDuration,
+                        genre: track.strGenre
+                    });
+
+                    //sauvegarder dans bd
+                    titre.save().then(
+                        //console.log(track.strTrack,"titre ajoute ")
+                    )
+
+                    les_tracks.push(titre)
+                });
+
+
+            }
+        )
+    return les_tracks;
+}
+
+
+
+async function recupererAlbumArtiste(id_artiste) {
+    var les_albums = []
+
+
+    await fetch("https://theaudiodb.com/api/v1/json/2/album.php?i=" + id_artiste)
+        .then((response) => { return response.json() })
+        .then(
+            (data) => {
+                return data
+
+            }
+        )
+
+        .then(
+            function (data) {
+
+                data["album"].forEach(async function (album) {
+
+                    //creer un objet mongoose
+                    let unalbum = new models.Album({
+                        nom: album.strAlbum,
+                        annee: album.intYearReleased,
+                        genre: album.strStyle,
+                        titres: await recupererTitreAlbum(album.idAlbum).then(data => { return data })
+                    })
+                    //sauvegarder bd
+                    unalbum.save()
+                    les_albums.push(unalbum)
+
+                })
+
+
+            })
+    //bug retourne les_album = [] donc ajout fonction delay pour attendre que le fetch remplisse les_album
+    await delay(2);
+    return les_albums
+}
+
+
+// fonction delay attend n sec pour corrigier probleme tableau retourné vide dans recupererAlbumArtiste
+function delay(n) {
+    return new Promise(function (resolve) {
+        setTimeout(resolve, n * 1000);
+    });
+}
+
+async function recupererDonnees() {
+
+    console.log("---------------------------------------------------------------------------------------")
+    console.log("-----------------------------ajout de données dans la BD-------------------------------")
+    console.log("---------------------------------------------------------------------------------------")
+
+    id_artistes.forEach(async function (id) {
+        await recupererInfoArtiste(id)
+
+    });
+
+}
+
+recupererDonnees()

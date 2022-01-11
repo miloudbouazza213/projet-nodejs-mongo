@@ -2,18 +2,21 @@
 
 ## idee : 
 3 entités
-### entité Bibliotheque
+### entité Artiste
 - nom
-- adresse
-- collections
+- anneeNaissance
+- label
+- style
+- bio
+- albums
 
-### entité Collection
+### entité Album
 - nom
-- livres
-### entité Livre
-- titre
-- url_image ?
-- auteur
-- date_sortie
-- resume ?
-- editeur
+- annee
+- genre
+- titres
+### entité Titre
+- nom
+- duree 
+- genre
+

@@ -2,36 +2,40 @@
 
 module.exports= function (mongoose) {
     // les schemas :
-const BibliothequeSchema = new mongoose.Schema(
+const ArtisteSchema = new mongoose.Schema(
     {
         nom: { type: String, required: true },
-        adresse: { type: String, required: true },
-        collections: []
+        anneeNaissance: { type: String, required: true },
+        label: String,
+        style: String,
+        bio: String,
+        albums: []
     }
 );
 
-const CollectionSchema = new mongoose.Schema(
+const AlbumSchema = new mongoose.Schema(
     {
         nom:{ type: String, required: true },
-        livres: []
+        annee: String,
+        genre: String,
+        titres: []
     }
 );
 
-const LivreSchema = new mongoose.Schema(
+const TitreSchema = new mongoose.Schema(
     {
-        titre:{ type: String, required: true },
-        auteur : String,
-        editeur: String,
-        date_sortie: Date
+        nom:{ type: String, required: true },
+        duree: String,
+        genre: String,
     }
 );
 
 // les models :
 
 const models ={
-     Bibliotheque : mongoose.model('Bibliotheque', BibliothequeSchema),
- Collection : mongoose.model('Collection', CollectionSchema),
- Livre : mongoose.model('Livre', LivreSchema)
+     Artiste : mongoose.model('Artiste', ArtisteSchema),
+ Album : mongoose.model('Album', AlbumSchema),
+ Titre : mongoose.model('Titre', TitreSchema)
 }
 
 return models
