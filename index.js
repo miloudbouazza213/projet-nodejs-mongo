@@ -26,35 +26,6 @@ mongoose.connection.on('error', err => {
 //recuperer les models mis dans un fichier separé
 const models = require('./models')(mongoose);
 
-// ajout de donnee pr test :
-let l1 = new models.Livre({
-    titre:"mon livre 1",auteur:"aut1",editeur: "edit1",date_sortie: Date.now()
-})
-l1.save().then(
-    console.log(l1 + "ajouté")
-)
-
-let l2 = new models.Livre({
-  titre:"mon livre 2",auteur:"aut2",editeur: "edit2",date_sortie: Date.now()
-})
-l2.save().then(
-  console.log(l1 + "ajouté")
-)
-
-
-//collection
-let coll1 = new models.Collection({nom:"ma collection",livres:[l1,l2]})
-coll1.save().then(
-  console.log(coll1 + "ajouté")
-)
-// bibli
-let bibli1 = new models.Bibliotheque({nom:"BibliOrleans",  adresse: "5 rue jspquoi", collections: [coll1]}  )
-
-bibli1.save().then(
-  console.log(bibli1 + "ajouté")
-)
-
-
 
 
 /**
@@ -87,15 +58,95 @@ app.use(router);
  * --------------------------- ROUTAGE et REQUETE ------------------------------------
  */
 
-//acceuil => 
+
+//acceuil => affiche les derniers albums 
 router.route('/')
   .get((req, res) => {
-    models.Bibliotheque.find().then(bibliotheques => {
-        res.render('base.njk', { bibliotheques: bibliotheques })
+    models.Album.find().then(albums => {
+        res.render('accueil.njk', { albums: albums })
       }).catch(err => {
         console.error(err)
       })
   })
+
+
+//--------------- ARTISTES ---------------------
+//artistes => affiche la listes des artiste
+router.route('/artistes')
+  .get((req, res) => {
+    models.Artiste.find().then(artistes => {
+        res.render('artiste/liste-artistes.njk', { artistes: artistes })
+      }).catch(err => {
+        console.error(err)
+      })
+  })
+
+// info d'un artiste  + ses albums
+router.route('/artistes/:id')
+  .get((req, res) => {
+    models.Artiste.findById(req.params.id).then(artiste => {
+        res.render('artiste/artiste.njk', { artiste: artiste })
+      }).catch(err => {
+        console.error(err)
+      })
+  })
+
+  //modifier artiste : afficher formulaire de modification artiste
+  router.route('/artistes/edit/:id')
+  .get((req, res) => {
+    models.Artiste.findById(req.params.id).then(artiste => {
+        res.render('artiste/edit-artiste.njk', { artiste: artiste })
+      }).catch(err => {
+        console.error(err)
+      })
+  })
+  .post((req, res) => {
+    console.log(res)
+    // models.Artiste.findById(req.params.id).then(artiste => {
+    // //
+
+
+    //   // artiste.save().then(artiste => {
+    //   //   console.log('artiste modifié');
+    //   //   //rediriger vers page de l'artiste
+    //   //   //res.redirect('/artistes/'+req.params.id)
+    //   // }).catch(err => {
+    //   //   console.error(err)
+    //   // })
+
+
+    // }).catch(err => {
+    //   console.error(err)
+    // })
+  })
+
+
+
+
+//------------ ALBUM ----------------
+//albums => affiche les albums
+router.route('/albums')
+  .get((req, res) => {
+    models.Album.find().then(albums => {
+        res.render('album/listes-albums.njk', { albums: albums })
+      }).catch(err => {
+        console.error(err)
+      })
+  })
+
+  //affiche les info d'un album : info plus les titres d'un albums
+  router.route('/albums/:id')
+  .get((req, res) => {
+    models.Album.findById(req.params.id).then(album => {
+        res.render('album/album.njk', { album: album })
+      }).catch(err => {
+        console.error(err)
+      })
+  })
+
+  //modifier un album : afficher formlulaire de modification :
+
+
 
 
 /**
@@ -106,5 +157,5 @@ router.route('/')
 
 //lance le serveur
 app.listen(config.express.port, config.express.ip, () => {
-  console.log('Server listening on ' + config.express.ip + ':' + config.express.port)
+  console.log('Server listening on http://' + config.express.ip + ':' + config.express.port)
 })

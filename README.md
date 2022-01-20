@@ -20,3 +20,15 @@
 - duree 
 - genre
 
+# lancement du serveur
+node index.js
+# chargement des donnees : 
+node generationdedonnees.js
+
+# à faire :
+la base des vus
+les vues
+
+crud
+
+
