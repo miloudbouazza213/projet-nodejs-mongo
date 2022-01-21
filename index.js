@@ -101,23 +101,33 @@ router.route('/artistes/:id')
       })
   })
   .post((req, res) => {
-    console.log(res)
-    // models.Artiste.findById(req.params.id).then(artiste => {
-    // //
+    models.Artiste.findById(req.params.id).then(artiste => {
+    
+      //recuperer les info modfifié et enregister
+      artiste.nom = req.body.nom
+      artiste.anneeNaissance = req.body.anneeNaissance
+      artiste.ville = req.body.ville
+      artiste.label = req.body.label
+      artiste.style = req.body.style
+      artiste.bio = req.body.bio
+      artiste.url_image = req.body.url_image
+      artiste.url_banniere = req.body.url_banniere
+
+      //pas de modification de la liste des albums pr l'instant
 
 
-    //   // artiste.save().then(artiste => {
-    //   //   console.log('artiste modifié');
-    //   //   //rediriger vers page de l'artiste
-    //   //   //res.redirect('/artistes/'+req.params.id)
-    //   // }).catch(err => {
-    //   //   console.error(err)
-    //   // })
+      artiste.save().then(artiste => {
+        console.log(`artiste: ${artiste.nom}  modifié`);
+        //rediriger vers page de l'artiste
+        res.redirect('/artistes/'+req.params.id)
+      }).catch(err => {
+        console.error(err)
+      })
 
 
-    // }).catch(err => {
-    //   console.error(err)
-    // })
+    }).catch(err => {
+      console.error(err)
+    })
   })
 
 

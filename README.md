@@ -1,5 +1,12 @@
 # Projet-nodejs-mongo
 
+# à faire :
+la base des vus
+les vues
+    les vue de tests sont à effacer
+crud
+
+
 si prblemes mongodb , erreur Textencoder non defini ( en fonction des version node ,...)
 ajouter la ligne : const { TextEncoder, TextDecoder } = require("util");
 en haut du fichier 
@@ -30,10 +37,5 @@ node index.js
 # chargement des donnees : 
 node generationdedonnees.js
 
-# à faire :
-la base des vus
-les vues
-
-crud
 
 
