@@ -6,9 +6,12 @@ const ArtisteSchema = new mongoose.Schema(
     {
         nom: { type: String, required: true },
         anneeNaissance: { type: String, required: true },
+        ville: String,
         label: String,
         style: String,
         bio: String,
+        url_image: String,
+        url_banniere: String,
         albums: []
     }
 );
@@ -18,6 +21,7 @@ const AlbumSchema = new mongoose.Schema(
         nom:{ type: String, required: true },
         annee: String,
         genre: String,
+        url_image: String,
         titres: []
     }
 );

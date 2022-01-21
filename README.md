@@ -1,5 +1,10 @@
 # Projet-nodejs-mongo
 
+si prblemes mongodb , erreur Textencoder non defini ( en fonction des version node ,...)
+ajouter la ligne : const { TextEncoder, TextDecoder } = require("util");
+en haut du fichier 
+node_modules/whatwg-url/lib/encoding.js
+
 ## idee : 
 3 entités
 ### entité Artiste

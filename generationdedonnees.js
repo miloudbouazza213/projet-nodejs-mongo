@@ -37,7 +37,14 @@ mongoose.connection.on('error', err => {
 const models = require('./models')(mongoose);
 
 
-var id_artistes = ["111881", "112024"]
+var id_artistes = [
+    "111881",//the Weeknd 
+"112024",//Nas
+"111318",//tupac,
+"111304",//Eminem,
+"112424",//Michael Jackson,
+"111492",//Daft Punk
+]
 
 
 // fetch info artiste
@@ -54,9 +61,12 @@ async function recupererInfoArtiste(id) {
                 artiste = new models.Artiste({
                     nom: infoArtiste.strArtist,
                     anneeNaissance: infoArtiste.intBornYear,
+                    ville: infoArtiste.strCountry,
                     label: infoArtiste.strLabel,
                     style: infoArtiste.strStyle,
                     bio: infoArtiste.strBiographyFR,
+                    url_image: infoArtiste.strArtistThumb,
+                    url_banniere: infoArtiste.strArtistBanner,
                     albums: await recupererAlbumArtiste(infoArtiste.idArtist).then(
                         data => { return data }
                     )
@@ -148,6 +158,7 @@ async function recupererAlbumArtiste(id_artiste) {
                         nom: album.strAlbum,
                         annee: album.intYearReleased,
                         genre: album.strStyle,
+                        url_image: album.strAlbumThumb,
                         titres: await recupererTitreAlbum(album.idAlbum).then(data => { return data })
                     })
                     //sauvegarder bd
@@ -185,3 +196,12 @@ async function recupererDonnees() {
 }
 
 recupererDonnees()
+
+
+setTimeout((function() {
+    return process.exit(22);
+}), 20000);
+
+process.on('exit', function() {
+    return console.log(`Sortie du script du generation de données`);
+});
