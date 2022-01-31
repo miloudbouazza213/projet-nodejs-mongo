@@ -131,6 +131,52 @@ router.route('/artistes/:id')
   })
 
 
+  //----------------ajouter un artiste avec albums vides ----------------------
+  router.route('/artistes/add/')
+  .get((req, res) => {
+    res.render('artiste/add-artiste.njk')
+  })
+  .post((req, res) => {
+    //creer un instance artiste a partir du formulaire recuperer
+    let newArtiste = new models.Artiste({
+      nom : req.body.nom,
+      anneeNaissance : req.body.anneeNaissance,
+      ville : req.body.ville,
+      label : req.body.label,
+      style : req.body.style,
+      bio : req.body.bio,
+      url_image : req.body.url_image,
+      url_banniere : req.body.url_banniere,
+      albums: []
+    }
+    )
+
+    //ajouter en bd
+    newArtiste.save().then(artiste => {
+      console.log(`artiste: ${artiste.nom}  ajouté`);
+      //rediriger vers page de l'artiste ajouté
+      res.redirect('/artistes/'+artiste.id)
+    }).catch(err => {
+      console.error(err)
+    })
+
+  })
+
+  //---------------- supprimer un artiste ---------------
+  //( ajouter un bouton de suppression dans la page affichant l'artiste 
+  // bouton dans un formulaire post allant vers =>)
+
+  router.route('/artistes/delete/:id')
+  .post((req,res) => {
+    models.Artiste.findByIdAndRemove(req.params.id).then(() => {
+      console.log('artiste supprimé')
+      //rediriger vers page des artistes
+      res.redirect('/artistes/')
+    }).catch(err => {
+      console.error(err)
+    })
+  })
+
 
 
 //------------ ALBUM ----------------
