@@ -82,9 +82,11 @@ router.route('/artistes')
   })
 
 // info d'un artiste  + ses albums
-router.route('/artistes/:id')
+router.route('/artistes/voir/:id')
   .get((req, res) => {
-    models.Artiste.findById(req.params.id).then(artiste => {
+    models.Artiste.findById(req.params.id)
+    .populate("albums")
+    .then(artiste => {
         res.render('artiste/artiste.njk', { artiste: artiste })
       }).catch(err => {
         console.error(err)
@@ -128,13 +130,13 @@ router.route('/artistes/:id')
     }).catch(err => {
       console.error(err)
     })
-  })
+  });
 
 
   //----------------ajouter un artiste avec albums vides ----------------------
-  router.route('/artistes/add/')
+  router.route('/artistes/add')
   .get((req, res) => {
-    res.render('artiste/add-artiste.njk')
+        res.render('artiste/add-artiste.njk')
   })
   .post((req, res) => {
     //creer un instance artiste a partir du formulaire recuperer
@@ -155,7 +157,7 @@ router.route('/artistes/:id')
     newArtiste.save().then(artiste => {
       console.log(`artiste: ${artiste.nom}  ajouté`);
       //rediriger vers page de l'artiste ajouté
-      res.redirect('/artistes/'+artiste.id)
+      res.redirect('/artistes/voir/'+artiste._id)
     }).catch(err => {
       console.error(err)
     })
@@ -184,14 +186,14 @@ router.route('/artistes/:id')
 router.route('/albums')
   .get((req, res) => {
     models.Album.find().then(albums => {
-        res.render('album/listes-albums.njk', { albums: albums })
+        res.render('album/liste-albums.njk', { albums: albums })
       }).catch(err => {
         console.error(err)
       })
   })
 
   //affiche les info d'un album : info plus les titres d'un albums
-  router.route('/albums/:id')
+  router.route('/albums/voir/:id')
   .get((req, res) => {
     models.Album.findById(req.params.id).then(album => {
         res.render('album/album.njk', { album: album })
