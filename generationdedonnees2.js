@@ -71,7 +71,7 @@ async function recupererInfoArtiste(id) {
                         data => { return data })
                 });
                     //sauvegarder les donnees en bd :
-                    artiste._id = infoArtiste.idArtist
+                    //artiste._id = infoArtiste.idArtist
 
                     artiste.save().then( async function  (artiste) {
                     console.log("artiste:" ,artiste.nom ,artiste._id )

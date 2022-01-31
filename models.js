@@ -7,7 +7,6 @@ module.exports= function (mongoose) {
     // les schemas :
 const ArtisteSchema = new mongoose.Schema(
     {   
-        _id: String,
         nom: { type: String, required: true },
         anneeNaissance: { type: String, required: true },
         ville: String,
