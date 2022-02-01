@@ -10,6 +10,12 @@ const config = require(path.join(__dirname, 'config.js')) // config dans fichier
 const mongoose = require('mongoose');//mongoose
 const { Schema } = mongoose;//shcema de mongoose
 
+//authentification
+var passport = require('passport');
+var LocalStrategy = require('passport-local').Strategy;
+var logger = require('morgan');
+var cookieParser = require('cookie-parser');
+
 
 /**
  * --------------------------- MONGOOSE ------------------------------------
@@ -32,6 +38,10 @@ const models = require('./models')(mongoose);
  * --------------------------- EXPRESS ------------------------------------
  */
 
+
+
+
+
 let app = express()
 
 //nunjuck
@@ -39,8 +49,6 @@ nunjucks.configure('views', {
   express: app
 })
 
-app.use(bodyParser.json())
-app.use(bodyParser.urlencoded({ extended: true }))
 
 
 //utilise le dossier views comme static
@@ -48,26 +56,142 @@ app.use(express.static(path.join(__dirname, '/views')))
 
 
 
+
+
+
+
+//authentification service
+
+app.use(logger('dev'));
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: false }));
+app.use(cookieParser());
+app.use(require('express-session')({
+    secret: 'keyboard cat',
+    resave: false,
+    saveUninitialized: false
+}));
+app.use(passport.initialize());
+app.use(passport.session());
+
+passport.use(new LocalStrategy(models.User.authenticate()));
+passport.serializeUser(models.User.serializeUser());
+passport.deserializeUser(models.User.deserializeUser());
+
 //routeur
 let router = express.Router()
 //utilise le router
 app.use(router);
-
 
 /**
  * --------------------------- ROUTAGE et REQUETE ------------------------------------
  */
 
 
-//acceuil => affiche les derniers albums 
+//---------------------authentification ----------------------------------
+
+//inscription
+router.route('/register')
+  .get((req, res) => {
+    res.render('register.njk')
+  })
+
+  .post(function(req, res) {
+    models.User.register(new models.User({ username : req.body.username , albums: [] }), req.body.password, function(err, account) {
+        if (err) {
+            return res.render('register', { user : user });
+        }
+
+        passport.authenticate('local')(req, res, function () {
+            res.redirect('/');
+        });
+    });
+});
+
+// connexion
+router.route("/login")
+.get(function(req, res) {
+  res.render('login.njk', { user : req.user });
+})
+.post( passport.authenticate('local'), function(req, res) {
+  res.redirect('/');
+});
+
+//deconnexion
+router.route('/logout')
+.get( function(req, res) {
+  req.logout();
+  res.redirect('/');
+});
+
+
+//---------------------- les selections user -----------------------------------
+
+// voir la liste des selection d' un user 
+router.route('/liste')
+.get((req,res) => {
+  console.log(req.user._id)
+  let user = models.User.findById( req.user._id ).then((user) => {
+    user.populate('albums')
+    .then( (user) => {
+    res.render('liste.njk' ,{user: user})
+    }
+
+    )
+  })
+
+
+})
+
+//------------------ajouter album aux selection d'un user
+router.route('/liste/ajouter')
+.post((req,res) => {
+
+  let user = models.User.findById( req.user._id ).then((user) => {
+    les_albums = user.albums
+    les_albums.push(req.body.album_id)
+    user.albums = les_albums
+    user.save()
+    res.redirect('/liste')
+  }
+  )
+
+})
+
+//supprimer de ma liste 
+router.route('/liste/supprimer')
+.post((req,res) => {
+
+  let user = models.User.findById( req.user._id ).then((user) => {
+    les_albums = user.albums
+    // supprimer l'element 
+    const index = les_albums.indexOf(req.body.album_id);
+    if (index > -1) {
+      les_albums.splice(index, 1); // 2nd parameter means remove one item only
+    }
+    user.albums = les_albums
+    user.save()
+    res.redirect('/liste')
+  }
+  )
+
+})
+
+
+
+
+//-----------------------acceuil => affiche les derniers albums 
 router.route('/')
   .get((req, res) => {
     models.Album.find().then(albums => {
-        res.render('accueil.njk', { albums: albums })
+        res.render('accueil.njk', { albums: albums ,user: req.user })
       }).catch(err => {
         console.error(err)
       })
   })
+
+
+
 
 
 //--------------- ARTISTES ---------------------
@@ -75,7 +199,7 @@ router.route('/')
 router.route('/artistes')
   .get((req, res) => {
     models.Artiste.find().then(artistes => {
-        res.render('artiste/liste-artistes.njk', { artistes: artistes })
+        res.render('artiste/liste-artistes.njk', { artistes: artistes,user: req.user  })
       }).catch(err => {
         console.error(err)
       })
@@ -87,7 +211,7 @@ router.route('/artistes/voir/:id')
     models.Artiste.findById(req.params.id)
     .populate("albums")
     .then(artiste => {
-        res.render('artiste/artiste.njk', { artiste: artiste })
+        res.render('artiste/artiste.njk', { artiste: artiste,user: req.user  })
       }).catch(err => {
         console.error(err)
       })
@@ -99,7 +223,7 @@ router.route('/artistes/voir/:id')
     models.Artiste.findById(req.params.id)
     .populate("albums")
     .then(artiste => {
-        res.render('artiste/edit-artiste.njk', { artiste: artiste })
+        res.render('artiste/edit-artiste.njk', { artiste: artiste,user: req.user  })
       }).catch(err => {
         console.error(err)
       })
@@ -138,7 +262,7 @@ router.route('/artistes/voir/:id')
   //----------------ajouter un artiste avec albums vides ----------------------
   router.route('/artistes/add')
   .get((req, res) => {
-        res.render('artiste/add-artiste.njk')
+        res.render('artiste/add-artiste.njk',{user: req.user} )
   })
   .post((req, res) => {
     //creer un instance artiste a partir du formulaire recuperer
@@ -190,7 +314,7 @@ router.route('/albums')
     models.Album.find()
     .populate('titres') // recupere  les titre avec les id enregistré dans le modele 
     .then(albums => {
-        res.render('album/liste-albums.njk', { albums: albums })
+        res.render('album/liste-albums.njk', { albums: albums,user: req.user  })
       }).catch(err => {
         console.error(err)
       })
@@ -199,10 +323,11 @@ router.route('/albums')
   //affiche les info d'un album : info plus les titres d'un albums
   router.route('/albums/voir/:id')
   .get((req, res) => {
+    console.log(req.user)
     models.Album.findById(req.params.id)
     .populate('titres') 
     .then(album => {
-        res.render('album/album.njk', { album: album })
+        res.render('album/album.njk', { album: album,user: req.user  })
       }).catch(err => {
         console.error(err)
       })
@@ -215,7 +340,7 @@ router.route('/albums')
     models.Album.findById(req.params.id)
     .populate("titres")
     .then(album => {
-        res.render('album/add-album.njk', { album: album ,artistes:artistes})
+        res.render('album/add-album.njk', { album: album ,artistes:artistes,user: req.user })
       }).catch(err => {
         console.error(err)
       })
@@ -253,7 +378,7 @@ router.route('/albums')
    router.route('/albums/add')
    .get((req, res) => {
     models.Artiste.find().then( artistes => 
-      res.render('album/add-album.njk',{artistes: artistes})
+      res.render('album/add-album.njk',{artistes: artistes,user: req.user })
     ) // tout les artiste à mettre dans select
 
    })

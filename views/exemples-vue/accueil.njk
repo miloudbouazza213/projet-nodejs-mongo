@@ -1,0 +1,13 @@
+
+   
+   {% if user %}
+   <h2>{{user.username}} est connecté</h2>
+    {% endif %}
+
+
+{% for album in albums%}
+
+{{album.nom}}
+
+{% endfor %}
+

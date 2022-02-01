@@ -2,6 +2,7 @@
 
 const mongoose = require('mongoose');//mongoose
 const { Schema } = mongoose;//shcema de mongoose
+var passportLocalMongoose = require('passport-local-mongoose');
 
 module.exports= function (mongoose) {
     // les schemas :
@@ -39,12 +40,23 @@ const TitreSchema = new mongoose.Schema(
     }
 );
 
+
+const UserSchema = new mongoose.Schema({
+    username: String,
+    password: String,
+    albums: [ { type: Schema.Types.ObjectId, ref: 'Album' }]
+
+});
+
+UserSchema.plugin(passportLocalMongoose);
+
 // les models :
 
 const models ={
 Artiste : mongoose.model('Artiste', ArtisteSchema),
  Album : mongoose.model('Album', AlbumSchema),
- Titre : mongoose.model('Titre', TitreSchema)
+ Titre : mongoose.model('Titre', TitreSchema),
+ User : mongoose.model('User', UserSchema),
 }
 
 return models
