@@ -137,8 +137,8 @@ router.route('/artistes/:id')
 //albums => affiche les albums
 router.route('/albums')
   .get((req, res) => {
-    models.Album.find().then(albums => {
-        res.render('album/listes-albums.njk', { albums: albums })
+    models.Album.find().then(album => {
+        res.render('album/listes-albums.njk', { album: album })
       }).catch(err => {
         console.error(err)
       })

@@ -1,5 +1,7 @@
-{% for album in albums%}
+{% extends "base.njk" %}
+{% block body %}
+<div class="container">
+    <h1 class="position-absolute start-50 translate-middle-x"> Bienvenue sur votre site musical </h1>
+</div>
 
-{{album.nom}}
-
-{% endfor %}
+{% endblock %}

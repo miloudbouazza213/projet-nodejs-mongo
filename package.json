@@ -18,10 +18,11 @@
   "homepage": "https://gitlab.com/miloudbouazza213/projet-nodejs-mongo#readme",
   "dependencies": {
     "body-parser": "^1.19.1",
-    "express": "^4.17.1",
+    "express": "^4.17.2",
     "isomorphic-fetch": "^3.0.0",
     "mongoose": "^6.1.5",
     "nunjucks": "^3.2.3",
+    "package.json": "^2.0.1",
     "path": "^0.12.7"
   },
   "devDependencies": {
