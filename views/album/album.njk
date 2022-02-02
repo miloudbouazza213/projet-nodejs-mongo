@@ -1,0 +1,18 @@
+{% extends "base.njk" %}
+{% block body %}
+    <div class="row d-flex justify-content-around mp-auto">
+        <div class="card col-sm-6 border-light" style="width: 18rem;">
+            <img src="{{album.url_image}}" class="card-img-top" alt="...">
+            <div class="card-body">
+                <h5 class="card-title">{{album.nom}}</h5>
+                <div class="row d-flex justify-content-around mp-auto">
+                    {%for titre in album.titres %}
+                        {{titre.nom}}
+                        <a href="/titre/{{titre._id}}" class="btn btn-success">add list</a>
+                    {% endfor %}
+
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,6 +1,11 @@
-{% for artiste in artistes%}
+{% extends "base.njk" %}
+{% block body %}
 
-<a href="/artistes/{{artiste.id}}">{{artiste.nom}}</a>
-
-
-{% endfor %}
+    {% for artiste in artistes %}
+    <div class="container">
+        
+        <a href="/artistes/{{ artiste.id }}">{{ artiste.nom }}</a>
+            
+    </div>
+    {% endfor %}
+{% endblock %}

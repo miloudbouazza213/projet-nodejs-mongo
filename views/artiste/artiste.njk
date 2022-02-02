@@ -1,25 +1,36 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
+{% extends "base.njk" %}
+{% block body %}
+    <div class="container ">
+        <div class="d-flex flex-wrap justify-content-around">
+            <div class="col-sm-2">
+                <img src="{{artiste.url_image}}" class="img-thumbnail" style="border-radius: 10%; width: 150px;" alt="...">
+                <section class="d-flex flex-wrap">
+                    <h1>{{artiste.nom}}</h1>
+                    <h1>{{artiste.anneeNaissance}}</h1>
+                </section>
+            </div>
+            <div class="col-sm-8">
+                <h1 class="text-danger">{{artiste.label}}</h1>
+                <h5> Bio </h5>
+                <p>{{artiste.bio}}</p>
+                <h1>{{artiste.style}}</h1>
+            </div>
+        </div>
+        <div>
+            <h2>Albums</h2>
+            <div class="row d-flex justify-content-around mp-auto">
+                {%for album in artiste.albums %}
+                    <div class="card col-sm-6 border-light" style="width: 18rem;">
+                        <img src="{{album.url_image}}" class="card-img-top" alt="...">
+                        <div class="card-body">
+                            <h5 class="card-title">{{album.nom}}</h5>
+                            <a href="/albums/{{album._id}}" class="btn btn-primary">Voir l'album</a>
+                            <a href="#" class="btn btn-success">add list</a>
+                        </div>
+                    </div>
 
+                {% endfor %}
 
-    <h1>{{artiste.nom}}</h1>
-    <h1>{{artiste.anneeNaissance}}</h1>
-    <h1>{{artiste.label}}</h1>
-    <p>{{artiste.bio}}</p>
-    <h1>{{artiste.style}}</h1>
-    <div>
-        <h2>ses albums</h2>
-        {%for album in artiste.albums %}
-        <a href="/albums/{{album.id}}">{{album.nom}}</a>
-        {% endfor %}
-    </div>
-
-</body>
-</html>
+            </div>
+        </div>
+    {% endblock %}
