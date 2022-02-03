@@ -6,8 +6,11 @@
                 <img src="{{album.url_image}}" class="card-img-top" alt="...">
                 <div class="card-body">
                     <h5 class="card-title">{{album.nom}}</h5>
-                    <a href="/albums/{{album._id}}" class="btn btn-primary">Voir l'album</a>
-                    <a href="#" class="btn btn-success">add list</a>
+                    <a href="/albums/voir/{{album._id}}" class="btn btn-primary">Voir l'album</a>
+                    <form action="/liste/ajouter" method="post">
+                        <input type="hidden" name="album_id" value="{{album._id}}">
+                        <button type="submit" class="btn btn-success">add list</button>
+                    </form>
                 </div>
             </div>
 

@@ -1,41 +1,13 @@
-# Projet-nodejs-mongo
 
-# à faire :
-la base des vus
-les vues
-    les vue de tests sont à effacer
-crud
-
-
-si prblemes mongodb , erreur Textencoder non defini ( en fonction des version node ,...)
-ajouter la ligne : const { TextEncoder, TextDecoder } = require("util");
-en haut du fichier 
-node_modules/whatwg-url/lib/encoding.js
-
-## idee : 
-3 entités
-### entité Artiste
-- nom
-- anneeNaissance
-- label
-- style
-- bio
-- albums
-
-### entité Album
-- nom
-- annee
-- genre
-- titres
-### entité Titre
-- nom
-- duree 
-- genre
-
-# lancement du serveur
-node index.js
 # chargement des donnees : 
 node generationdedonnees.js
 
+# lancement du serveur
+node index.js
+
+# sur votre navigateur aller sur la page 
+http://127.0.0.1:3000/login
+
+si vous n'avez pas de compte cliqué sur s'inscrire et vous pourrez naviguer sur le site
 
 

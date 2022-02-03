@@ -6,9 +6,13 @@
             <div class="card-body">
                 <h5 class="card-title">{{album.nom}}</h5>
                 <div class="row d-flex justify-content-around mp-auto">
+                    <h5 class="card-title text-danger">Titre de l'album</h5>
                     {%for titre in album.titres %}
                         {{titre.nom}}
-                        <a href="/titre/{{titre._id}}" class="btn btn-success">add list</a>
+                        <!--<form action="/liste/ajouter" method="post">
+                            <input type="hidden" name="album_id" value="{{titre._id}}">
+                            <button type="submit" class="btn btn-danger w-100 mx-0">add list</button>
+                        </form>-->
                     {% endfor %}
 
                 </div>
